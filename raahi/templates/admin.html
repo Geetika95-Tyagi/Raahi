@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Admin · Raahi{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">Admin dashboard</span>
+    <h1>Feedback & bookings</h1>
+    <div class="stats" style="margin: 20px 0 30px">
+      <div class="stat"><b>{{ stats.users }}</b><span class="muted">Registered users</span></div>
+      <div class="stat"><b>{{ stats.ratings }}</b><span class="muted">Ratings</span></div>
+      <div class="stat"><b>{{ stats.feedback_open }}</b><span class="muted">Open feedback</span></div>
+      <div class="stat"><b>{{ stats.bookings }}</b><span class="muted">Booking requests</span></div>
+    </div>
+
+    <div class="panel table-wrap" style="margin-bottom: 26px">
+      <h3>💬 Feedback</h3>
+      <table>
+        <tr><th>When</th><th>From</th><th>Topic</th><th>Message</th><th>Status</th></tr>
+        {% for f in feedback %}
+        <tr>
+          <td>{{ f.created_at.strftime('%d %b %Y') }}</td>
+          <td>{{ f.name }}<br><small class="muted">{{ f.email }}</small></td>
+          <td>{{ f.category }}</td>
+          <td style="max-width: 380px">{{ f.message }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin.update_feedback', fid=f.id) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <select name="status" onchange="this.form.submit()">
+                {% for s in FEEDBACK_STATUSES %}<option {{ 'selected' if s == f.status }}>{{ s }}</option>{% endfor %}
+              </select>
+            </form>
+          </td>
+        </tr>
+        {% else %}<tr><td colspan="5" class="muted">No feedback yet.</td></tr>{% endfor %}
+      </table>
+    </div>
+
+    <div class="panel table-wrap" style="margin-bottom: 26px">
+      <h3>📦 Booking requests</h3>
+      <table>
+        <tr><th>Requested</th><th>User</th><th>Package</th><th>Travel date</th><th>Pax</th><th>Status</th></tr>
+        {% for b, p in bookings %}
+        <tr>
+          <td>{{ b.created_at.strftime('%d %b %Y') }}</td>
+          <td>{{ b.user.name }}<br><small class="muted">{{ b.user.email }}</small></td>
+          <td>{{ p.title if p else b.package_id }}</td>
+          <td>{{ b.travel_date.strftime('%d %b %Y') }}</td>
+          <td>{{ b.travellers }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin.update_booking', bid=b.id) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <select name="status" onchange="this.form.submit()">
+                {% for s in BOOKING_STATUSES %}<option {{ 'selected' if s == b.status }}>{{ s }}</option>{% endfor %}
+              </select>
+            </form>
+          </td>
+        </tr>
+        {% else %}<tr><td colspan="6" class="muted">No bookings yet.</td></tr>{% endfor %}
+      </table>
+    </div>
+
+    <div class="panel table-wrap">
+      <h3>🔥 Most rated destinations</h3>
+      <table>
+        <tr><th>Destination</th><th>Ratings</th><th>Avg</th></tr>
+        {% for d, c, a in top %}<tr><td>{{ d.icon }} {{ d.name }}</td><td>{{ c }}</td><td>{{ a }}</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "_macros.html" import dest_card, pkg_card, interest_chips with context %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow" style="background: rgba(255,255,255,.2); color: #fff">🇮🇳 {{ stats.destinations }} handpicked places across India</span>
+      <h1>Find the trip that feels <span class="hl">made for you.</span></h1>
+      <p class="lead">Raahi learns what you love — beaches, mountains, forts or tigers — and recommends destinations and tour packages that match your taste, budget and travel month.</p>
+      <div class="cta">
+        {% if current_user.is_authenticated %}
+          <a class="btn" href="{{ url_for('main.recommendations') }}" style="background: linear-gradient(135deg,#ffbe0b,#fb5607)">✨ See my recommendations</a>
+        {% else %}
+          <a class="btn" href="{{ url_for('auth.register') }}" style="background: linear-gradient(135deg,#ffbe0b,#fb5607)">Start planning — it's free</a>
+        {% endif %}
+        <a class="btn ghost" href="#planner">Try the quick planner ↓</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 400 300">
+        <defs>
+          <linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cc9f0"/><stop offset=".7" stop-color="#ffd6ff"/><stop offset="1" stop-color="#ffe5a0"/></linearGradient>
+          <linearGradient id="hsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00f5d4"/><stop offset="1" stop-color="#0077b6"/></linearGradient>
+          <clipPath id="hc"><rect width="400" height="300" rx="28"/></clipPath>
+        </defs>
+        <g clip-path="url(#hc)">
+          <rect width="400" height="300" fill="url(#hs)"/>
+          <circle class="sun-pulse" cx="300" cy="80" r="38" fill="#ffbe0b"/>
+          <g class="cloud" fill="#fff" opacity=".9"><ellipse cx="40" cy="60" rx="30" ry="10"/><ellipse cx="60" cy="52" rx="18" ry="10"/></g>
+          <g class="cloud" style="animation-delay:-10s" fill="#fff" opacity=".8"><ellipse cx="0" cy="110" rx="24" ry="8"/><ellipse cx="16" cy="104" rx="14" ry="8"/></g>
+          <path d="M-10 200 L80 90 L170 200Z" fill="#8338ec"/><path d="M80 90 L102 117 L90 113 L80 125 L70 113 L58 117Z" fill="#fff"/>
+          <path d="M100 210 L200 70 L300 210Z" fill="#5a189a"/><path d="M200 70 L228 108 L213 102 L200 118 L187 102 L172 108Z" fill="#fff"/>
+          <g fill="#ff006e"><rect x="300" y="150" width="70" height="55"/><path d="M315 150 Q335 110 355 150Z"/><rect x="292" y="130" width="8" height="75"/><rect x="370" y="130" width="8" height="75"/><circle cx="296" cy="128" r="6"/><circle cx="374" cy="128" r="6"/></g>
+          <path d="M325 205v-20a10 10 0 0 1 20 0v20Z" fill="#ffbe0b"/>
+          <path d="M0 200 Q100 180 200 205 T400 200V240H0Z" fill="#38b000"/>
+          <path d="M0 235 Q100 220 200 238 T400 232V300H0Z" fill="url(#hsea)"/>
+          <path d="M0 255 Q50 248 100 255 T200 255 T300 255 T400 255" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>
+          <path class="road" d="M60 300 C 120 240, 240 260, 260 210" stroke="#ffbe0b" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <g class="plane"><path d="M0 0 l30 8 l8-6 l4 2 l-6 8 l14 4 l-2 3 l-16-2 l-6 8 l-3-1 l2-9 l-26-6z" fill="#ff006e"/></g>
+          <g transform="translate(40 190)"><path d="M10 50 Q14 20 6 0" stroke="#8d5524" stroke-width="5" fill="none"/><g fill="#06d6a0"><path d="M6 0 Q-14 -6 -24 6 Q-8 -2 6 1Z"/><path d="M6 0 Q24 -12 38 -2 Q22 -6 6 1Z"/><path d="M6 0 Q0 -18 -12 -18 Q2 -12 6 0Z"/></g></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0 60 C 240 120 480 0 720 40 S 1200 100 1440 50 V100 H0Z" fill="#fff8f0"/></svg>
+</section>
+
+<div class="container">
+  <div class="stats">
+    <div class="stat"><b>{{ stats.destinations }}</b><span class="muted">Destinations</span></div>
+    <div class="stat"><b>{{ stats.states }}</b><span class="muted">States & UTs</span></div>
+    <div class="stat"><b>{{ stats.packages }}</b><span class="muted">Tour packages</span></div>
+    <div class="stat"><b>{{ stats.ratings }}</b><span class="muted">Traveller ratings</span></div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="sec-head"><div><span class="eyebrow">Pick your vibe</span><h2>Explore by <span class="grad-text">category</span></h2></div></div>
+    <div class="cat-grid">
+      {% for c, meta in CATEGORY_META.items() %}
+      <a class="cat-tile" href="{{ url_for('main.explore', category=c) }}">
+        <img src="{{ url_for('static', filename='img/scenes/' ~ meta.scene ~ '.svg') }}" alt="">
+        <div><b>{{ meta.icon }} {{ c }}</b><small>{{ counts.get(c, 0) }} places</small></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="planner">
+  <div class="container">
+    <div class="panel rainbow">
+      <span class="eyebrow">Quick planner</span>
+      <h2>What kind of trip are you dreaming of?</h2>
+      <p class="muted">Choose your interests, budget and month — our hybrid recommender will suggest places instantly.</p>
+      <form id="planner-form">
+        {{ interest_chips(current_user.interest_list if current_user.is_authenticated else ['Beach', 'Hill Station']) }}
+        <div class="planner-row">
+          <div class="field">
+            <label>Daily budget: <span class="range-val" id="budget-val">₹4,000</span></label>
+            <input type="range" name="budget" min="1500" max="8000" step="500" value="{{ current_user.budget if current_user.is_authenticated else 4000 }}" data-out="budget-val">
+          </div>
+          <div class="field">
+            <label for="month">Travel month</label>
+            <select name="month" id="month">
+              <option value="">Any time</option>
+              {% for m in MONTHS %}<option value="{{ loop.index }}">{{ m }}</option>{% endfor %}
+            </select>
+          </div>
+          <button class="btn" type="submit">✨ Recommend</button>
+        </div>
+      </form>
+      <div id="planner-results" class="grid" style="margin-top: 26px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="sec-head">
+      <div><span class="eyebrow">Traveller favourites</span><h2>Top rated <span class="grad-text-cool">destinations</span></h2></div>
+      <a class="btn ghost small" href="{{ url_for('main.explore') }}">See all →</a>
+    </div>
+    <div class="grid">{% for d in top %}{{ dest_card(d) }}{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="sec-head">
+      <div><span class="eyebrow">Ready-made trips</span><h2>Popular <span class="grad-text">tour packages</span></h2></div>
+      <a class="btn ghost small" href="{{ url_for('main.packages') }}">All packages →</a>
+    </div>
+    <div class="grid">{% for p in packages %}{{ pkg_card(p) }}{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="sec-head"><div><span class="eyebrow">Under the hood</span><h2>How Raahi picks for you</h2></div></div>
+    <div class="grid">
+      <div class="panel"><div style="font-size:2.4rem">🧠</div><h3>Content-based filtering</h3><p class="muted">TF-IDF vectors of each place's category, tags and description. Your interests and high ratings form a taste profile matched with cosine similarity.</p></div>
+      <div class="panel"><div style="font-size:2.4rem">🤝</div><h3>Collaborative filtering</h3><p class="muted">Item-item similarity on the mean-centred user × destination rating matrix — "travellers who loved what you loved also loved…"</p></div>
+      <div class="panel"><div style="font-size:2.4rem">⚖️</div><h3>Hybrid blending</h3><p class="muted">New users lean on interests and popularity; every rating shifts weight towards collaborative signals. Budget and season fine-tune the ranking.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

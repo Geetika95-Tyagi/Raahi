@@ -1,0 +1,52 @@
+{% macro dest_card(d, reason=None, match=None) -%}
+<a class="card" href="{{ url_for('main.destination', dest_id=d.id) }}">
+  <div class="card-media">
+    <img src="{{ url_for('static', filename='img/scenes/' ~ d.scene ~ '.svg') }}" alt="{{ d.category }} illustration" loading="lazy" style="filter: hue-rotate({{ (d.id * 47) % 70 - 35 }}deg) saturate(1.15)">
+    <span class="chip" style="background: {{ d.color }}">{{ d.icon }} {{ d.category }}</span>
+    <span class="score">{{ d.rating }}</span>
+  </div>
+  <div class="card-body">
+    <h3>{{ d.name }}</h3>
+    <div class="loc">📍 {{ d.city }}, {{ d.state }}</div>
+    {% if reason %}<div class="reason">✨ {{ reason }}</div>{% endif %}
+    {% if match is not none %}<div class="match-bar" title="Match score"><span style="width: {{ (match * 100)|round|int }}%"></span></div>{% endif %}
+    <div class="card-meta">
+      <span class="price">{{ d.avg_cost_per_day|inr }}<small class="muted">/day</small></span>
+      <span class="muted">🗓️ {{ d.best_season }}</span>
+    </div>
+  </div>
+</a>
+{%- endmacro %}
+
+{% macro pkg_card(p, places=None) -%}
+<a class="card pkg-card" href="{{ url_for('main.package', pkg_id=p.id) }}">
+  <div class="card-media">
+    <img src="{{ url_for('static', filename='img/scenes/' ~ p.scene ~ '.svg') }}" alt="{{ p.theme }} illustration" loading="lazy">
+    <span class="chip" style="background: {{ p.color }}">{{ p.icon }} {{ p.theme }}</span>
+    <span class="duration">{{ p.duration_days }}D / {{ p.duration_days - 1 }}N</span>
+  </div>
+  <div class="card-body">
+    <h3>{{ p.title }}</h3>
+    <div class="muted" style="font-size:.88rem">{{ p.highlights }}</div>
+    <div class="card-meta">
+      <span><span class="big-price">{{ p.price|inr }}</span> <small class="muted">/person</small></span>
+      <span class="btn small">View</span>
+    </div>
+  </div>
+</a>
+{%- endmacro %}
+
+{% macro stars(n) -%}
+<span class="static-stars" aria-label="{{ n }} out of 5">{% for i in range(5) %}{{ '★' if i < n else '☆' }}{% endfor %}</span>
+{%- endmacro %}
+
+{% macro interest_chips(selected) -%}
+<div class="chips">
+  {% for c, meta in CATEGORY_META.items() %}
+  <label class="chip-toggle" style="--c: {{ meta.color }}">
+    <input type="checkbox" name="interests" value="{{ c }}" {{ 'checked' if c in selected }}>
+    <span>{{ meta.icon }} {{ c }}</span>
+  </label>
+  {% endfor %}
+</div>
+{%- endmacro %}

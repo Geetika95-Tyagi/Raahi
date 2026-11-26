@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import interest_chips with context %}
+{% block title %}Sign up · Raahi{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-art">
+    <h1 style="font-size: 2.8rem">Become a Raahi ✨</h1>
+    <p style="font-size: 1.1rem">Tell us what you love and get destination picks tailored to your taste, budget and season.</p>
+    <img src="{{ url_for('static', filename='img/scenes/beach.svg') }}" alt="">
+  </div>
+  <div class="auth-form">
+    <form method="post">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <h2 style="font-size: 2rem">Create your account</h2>
+      <div class="field"><label for="nm">Name</label><input type="text" id="nm" name="name" required value="{{ form.name }}" autocomplete="name"></div>
+      <div class="field"><label for="em">Email</label><input type="email" id="em" name="email" required value="{{ form.email }}" autocomplete="email"></div>
+      <div class="field"><label for="pw">Password</label><input type="password" id="pw" name="password" required minlength="6" autocomplete="new-password"></div>
+      <div class="field"><label for="pc">Confirm password</label><input type="password" id="pc" name="confirm" required minlength="6" autocomplete="new-password"></div>
+      <div class="field"><label>What do you love? (pick a few)</label>{{ interest_chips(form.interests) }}</div>
+      <div class="field"><label>Daily budget: <span class="range-val" id="rb-val"></span></label>
+        <input type="range" name="budget" min="1500" max="8000" step="500" value="{{ form.budget }}" data-out="rb-val"></div>
+      <button class="btn block" type="submit">Create account 🚀</button>
+      <p class="center muted">Already a member? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}

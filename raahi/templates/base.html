@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Raahi — Your personal travel guide to India{% endblock %}</title>
+  <meta name="description" content="Raahi recommends Indian destinations and tour packages tailored to your interests, budget and travel month.">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% set ep = request.endpoint or '' %}
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('main.index') }}"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt=""><span>Raahi</span></a>
+      <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+      <div class="nav-links">
+        <a href="{{ url_for('main.explore') }}" class="{{ 'active' if ep == 'main.explore' }}">Explore</a>
+        <a href="{{ url_for('main.packages') }}" class="{{ 'active' if ep in ('main.packages', 'main.package') }}">Tour Packages</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('main.recommendations') }}" class="{{ 'active' if ep == 'main.recommendations' }}">✨ For You</a>
+          <a href="{{ url_for('main.feedback') }}" class="{{ 'active' if ep == 'main.feedback' }}">Feedback</a>
+          <a href="{{ url_for('main.profile') }}" class="{{ 'active' if ep == 'main.profile' }}">👤 {{ current_user.name.split()[0] }}</a>
+          {% if is_admin %}<a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if ep.startswith('admin') }}">Admin</a>{% endif %}
+          <form class="inline" method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="linklike" type="submit">Logout</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('main.feedback') }}" class="{{ 'active' if ep == 'main.feedback' }}">Feedback</a>
+          <a href="{{ url_for('auth.login') }}" class="{{ 'active' if ep == 'auth.login' }}">Login</a>
+          <a href="{{ url_for('auth.register') }}" class="btn small">Sign up free</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+        {% for cat, msg in messages %}<div class="flash {{ cat }}" onclick="this.remove()">{{ msg }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer>
+    <div class="container foot-grid">
+      <div>
+        <div class="brand"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt=""><span>Raahi</span></div>
+        <p>राही — "the traveller". Personalised travel recommendations across India using content-based and collaborative filtering.</p>
+      </div>
+      <div>
+        <b>Discover</b><br>
+        <a href="{{ url_for('main.explore') }}">All destinations</a><br>
+        <a href="{{ url_for('main.packages') }}">Tour packages</a><br>
+        <a href="{{ url_for('main.feedback') }}">Share feedback</a>
+      </div>
+      <div>
+        <b>Categories</b><br>
+        {% for c in ['Beach', 'Hill Station', 'Heritage', 'Wildlife'] %}
+          <a href="{{ url_for('main.explore', category=c) }}">{{ CATEGORY_META[c].icon }} {{ c }}</a><br>
+        {% endfor %}
+      </div>
+    </div>
+    <p class="copy">© {{ 2026 }} Raahi · Built with Flask, scikit-learn & pandas</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

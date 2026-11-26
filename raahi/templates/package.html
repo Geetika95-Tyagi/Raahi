@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import dest_card with context %}
+{% block title %}{{ p.title }} · Raahi{% endblock %}
+{% block content %}
+<section class="dest-hero">
+  <img src="{{ url_for('static', filename='img/scenes/' ~ p.scene ~ '.svg') }}" alt="">
+  <div class="container">
+    <span class="chip" style="background: {{ p.color }}">{{ p.icon }} {{ p.theme }}</span>
+    <h1>{{ p.title }}</h1>
+    <div style="font-size: 1.1rem">🧭 {{ p.destinations|map(attribute='name')|join(' → ') }}</div>
+  </div>
+</section>
+<div class="container">
+  <div class="facts">
+    <div class="fact"><div class="em">💰</div><b>{{ p.price|inr }}</b><small>per person</small></div>
+    <div class="fact"><div class="em">⏳</div><b>{{ p.duration_days }}D / {{ p.duration_days - 1 }}N</b><small>Duration</small></div>
+    <div class="fact"><div class="em">👥</div><b>{{ p.group_size }}</b><small>Group size</small></div>
+    <div class="fact"><div class="em">📊</div><b>{{ p.price_per_day|inr }}</b><small>per day</small></div>
+  </div>
+  <div class="two-col">
+    <div class="panel">
+      <h2>Trip highlights</h2>
+      <p style="font-size: 1.05rem">{{ p.highlights }}.</p>
+      <h3>What's included</h3>
+      <div class="tags">{% for i in p.includes %}<span>✓ {{ i }}</span>{% endfor %}</div>
+    </div>
+    <aside class="panel rainbow">
+      <h3>Request a booking</h3>
+      <form method="post" style="display:flex; flex-direction:column; gap:12px">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field"><label for="td">Travel date</label><input type="date" id="td" name="travel_date" min="{{ today }}" required></div>
+        <div class="field"><label for="tr">Travellers</label><input type="number" id="tr" name="travellers" min="1" max="20" value="2" required></div>
+        <div class="field"><label for="nt">Notes</label><textarea id="nt" name="notes" rows="3" placeholder="Dietary needs, room preferences…"></textarea></div>
+        <button class="btn block" type="submit">{{ 'Send request' if current_user.is_authenticated else 'Log in to book' }}</button>
+      </form>
+    </aside>
+  </div>
+  <section class="section">
+    <div class="sec-head"><div><span class="eyebrow">Your itinerary</span><h2>Places you'll visit</h2></div></div>
+    <div class="grid">{% for d in p.destinations %}{{ dest_card(d) }}{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

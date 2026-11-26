@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Explore destinations · Raahi{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">Explore India</span>
+    <h1 style="font-size: clamp(2rem, 4vw, 3rem)">Discover your next <span class="grad-text">adventure</span></h1>
+    <div class="panel rainbow" style="margin-top: 20px">
+      <form id="explore-form" class="filters" onsubmit="return false">
+        <div class="field"><label for="q">Search</label><input type="text" id="q" name="q" placeholder="Try 'tiger', 'Kerala', 'snow'…" value="{{ initial.get('q', '') }}"></div>
+        <div class="field"><label for="category">Category</label>
+          <select id="category" name="category"><option value="">All</option>
+            {% for c in categories %}<option value="{{ c }}" {{ 'selected' if initial.get('category') == c }}>{{ CATEGORY_META[c].icon }} {{ c }}</option>{% endfor %}
+          </select></div>
+        <div class="field"><label for="state">State</label>
+          <select id="state" name="state"><option value="">All states</option>
+            {% for s in states %}<option value="{{ s }}" {{ 'selected' if initial.get('state') == s }}>{{ s }}</option>{% endfor %}
+          </select></div>
+        <div class="field"><label for="month">Month</label>
+          <select id="month" name="month"><option value="">Any</option>
+            {% for m in MONTHS %}<option value="{{ loop.index }}">{{ m }}</option>{% endfor %}
+          </select></div>
+        <div class="field"><label for="sort">Sort by</label>
+          <select id="sort" name="sort"><option value="rating">Top rated</option><option value="budget">Budget: low to high</option><option value="name">Name</option></select></div>
+        <div class="field" style="grid-column: 1 / -1">
+          <label>Max daily budget: <span class="range-val" id="ex-budget-val">Any</span></label>
+          <input type="range" name="budget" min="1500" max="8000" step="500" value="8000" data-out="ex-budget-val" data-any="8000">
+        </div>
+      </form>
+    </div>
+    <div class="result-count" id="result-count"></div>
+    <div id="explore-results" class="grid"></div>
+  </div>
+</section>
+{% endblock %}

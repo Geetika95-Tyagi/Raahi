@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Feedback · Raahi{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container two-col">
+    <div class="panel rainbow">
+      <span class="eyebrow">We're listening</span>
+      <h1 style="font-size: 2.4rem">Share your <span class="grad-text">feedback</span></h1>
+      <p class="muted">Found a bug, want a new destination added, or loved a recommendation? Tell us!</p>
+      <form method="post" style="display:flex; flex-direction:column; gap:14px">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field"><label for="fn">Name</label><input type="text" id="fn" name="name" required value="{{ current_user.name if current_user.is_authenticated else '' }}"></div>
+        <div class="field"><label for="fe">Email</label><input type="email" id="fe" name="email" required value="{{ current_user.email if current_user.is_authenticated else '' }}"></div>
+        <div class="field"><label for="fc">Topic</label>
+          <select id="fc" name="category">
+            {% for c in ['General', 'Recommendation quality', 'Suggest a destination', 'Tour packages', 'Bug report'] %}<option>{{ c }}</option>{% endfor %}
+          </select></div>
+        <div class="field"><label for="fm">Message</label><textarea id="fm" name="message" rows="5" required minlength="5"></textarea></div>
+        <button class="btn" type="submit">Send feedback 🚀</button>
+      </form>
+    </div>
+    <aside>
+      <img src="{{ url_for('static', filename='img/scenes/adventure.svg') }}" alt="" style="border-radius: 24px; box-shadow: var(--shadow-lg)">
+      {% if mine %}
+      <div class="panel" style="margin-top: 22px">
+        <h3>Your previous feedback</h3>
+        {% for f in mine %}
+          <div class="review"><span class="status {{ f.status }}">{{ f.status }}</span> <b>{{ f.category }}</b>
+            <p style="margin: 6px 0 0" class="muted">{{ f.message[:140] }}{{ '…' if f.message|length > 140 }}</p></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

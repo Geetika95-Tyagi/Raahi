@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import dest_card with context %}
+{% block title %}Recommended for you · Raahi{% endblock %}
+{% block content %}
+<section class="hero" style="padding: 60px 0 110px">
+  <div class="container" style="position: relative; z-index: 2">
+    <span class="eyebrow" style="background: rgba(255,255,255,.2); color: #fff">✨ Personalised picks</span>
+    <h1>Hey {{ current_user.name.split()[0] }}, <span class="hl">these are for you</span></h1>
+    <p class="lead">
+      Based on your interests{% if current_user.interest_list %} ({{ current_user.interest_list|join(', ') }}){% endif %},
+      a daily budget of {{ current_user.budget|inr }}{% if n_ratings %} and {{ n_ratings }} place{{ 's' if n_ratings != 1 }} you've rated{% endif %}.
+    </p>
+    <form method="get" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; max-width: 480px">
+      <select name="month" style="flex:1">
+        <option value="">Travelling any time</option>
+        {% for m in MONTHS %}<option value="{{ loop.index }}" {{ 'selected' if month == loop.index }}>Travelling in {{ m }}</option>{% endfor %}
+      </select>
+      <button class="btn" type="submit" style="background: linear-gradient(135deg,#ffbe0b,#fb5607)">Update</button>
+    </form>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0 60 C 240 120 480 0 720 40 S 1200 100 1440 50 V100 H0Z" fill="#fff8f0"/></svg>
+</section>
+<section class="section" style="padding-top: 20px">
+  <div class="container">
+    {% if n_ratings < 3 %}
+    <div class="panel" style="margin-bottom: 24px; background: linear-gradient(135deg,#fffbea,#fff0f7)">
+      💡 <b>Tip:</b> rate a few places you've visited — once you've rated 3+, collaborative filtering kicks in and your picks get smarter.
+      <a href="{{ url_for('main.explore') }}">Find places to rate →</a>
+    </div>
+    {% endif %}
+    {% if items %}
+    <div class="grid">{% for it in items %}{{ dest_card(it.d, reason=it.r.reason, match=it.match) }}{% endfor %}</div>
+    {% else %}
+    <div class="empty"><div class="big">🧭</div>No matches yet — try updating your interests in your <a href="{{ url_for('main.profile') }}">profile</a>.</div>
+    {% endif %}
+    <p class="center" style="margin-top: 30px"><a class="btn ghost" href="{{ url_for('main.profile') }}">Tune my interests & budget</a></p>
+  </div>
+</section>
+{% endblock %}

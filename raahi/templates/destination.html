@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "_macros.html" import dest_card, pkg_card, stars with context %}
+{% block title %}{{ d.name }} · Raahi{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+{% block content %}
+<section class="dest-hero">
+  <img src="{{ url_for('static', filename='img/scenes/' ~ d.scene ~ '.svg') }}" alt="">
+  <div class="container">
+    <span class="chip" style="background: {{ d.color }}">{{ d.icon }} {{ d.category }}</span>
+    <h1>{{ d.name }}</h1>
+    <div style="font-size: 1.1rem">📍 {{ d.city }}, {{ d.state }}</div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="facts">
+    <div class="fact"><div class="em">⭐</div><b>{{ d.rating }}</b><small>Overall rating{% if stats.count %} · {{ stats.avg }} from {{ stats.count }} Raahi users{% endif %}</small></div>
+    <div class="fact"><div class="em">💰</div><b>{{ d.avg_cost_per_day|inr }}</b><small>Avg. per day</small></div>
+    <div class="fact"><div class="em">🗓️</div><b>{{ d.best_season }}</b><small>Best season</small></div>
+    <div class="fact"><div class="em">⏳</div><b>{{ d.ideal_days }} day{{ 's' if d.ideal_days > 1 }}</b><small>Ideal stay</small></div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="panel">
+        <h2>About {{ d.name }}</h2>
+        <p style="font-size: 1.05rem">{{ d.description }}</p>
+        <div class="tags">{% for t in d.tags.split() %}<span>#{{ t }}</span>{% endfor %}</div>
+      </div>
+
+      <div class="panel" style="margin-top: 22px">
+        <h3>Rate & review</h3>
+        {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('main.rate', dest_id=d.id) }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <div class="stars">
+            {% for i in range(5, 0, -1) %}
+              <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" {{ 'checked' if my_rating and my_rating.rating == i }}>
+              <label for="star{{ i }}" title="{{ i }} star{{ 's' if i > 1 }}">★</label>
+            {% endfor %}
+          </div>
+          <textarea name="review" rows="3" placeholder="Share tips or your experience (optional)" style="margin: 10px 0">{{ my_rating.review if my_rating else '' }}</textarea>
+          <button class="btn" type="submit">{{ 'Update rating' if my_rating else 'Submit rating' }}</button>
+        </form>
+        {% else %}
+          <p class="muted">Rating places teaches Raahi your taste.</p>
+          <a class="btn small" href="{{ url_for('auth.login', next=request.path) }}">Log in to rate</a>
+        {% endif %}
+        {% if reviews %}
+        <h3 style="margin-top: 26px">Traveller reviews</h3>
+        {% for r in reviews %}
+          <div class="review">
+            <span class="avatar">{{ r.user.name[0] }}</span><b>{{ r.user.name }}</b> {{ stars(r.rating) }}
+            <p style="margin: 6px 0 0">{{ r.review }}</p>
+          </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+    <aside>
+      <div class="panel">
+        {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('main.toggle_wishlist', dest_id=d.id) }}" style="margin-bottom: 16px">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn block {{ '' if in_wishlist else 'cool' }}" type="submit">{{ '💔 Remove from wishlist' if in_wishlist else '❤️ Save to wishlist' }}</button>
+        </form>
+        {% endif %}
+        <h3>On the map</h3>
+        <div id="map" data-lat="{{ d.latitude }}" data-lng="{{ d.longitude }}" data-name="{{ d.name }}"></div>
+      </div>
+      {% if packages %}
+      <div class="panel" style="margin-top: 22px">
+        <h3>Packages including {{ d.name }}</h3>
+        {% for p in packages %}
+          <a href="{{ url_for('main.package', pkg_id=p.id) }}" style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:2px dashed var(--line); color: var(--ink)">
+            <span>{{ p.icon }} {{ p.title }}<br><small class="muted">{{ p.duration_days }} days</small></span>
+            <b class="price">{{ p.price|inr }}</b>
+          </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+
+  <section class="section">
+    <div class="sec-head"><div><span class="eyebrow">Content-based match</span><h2>If you like {{ d.name }}, you'll love…</h2></div></div>
+    <div class="grid">{% for s, why in similar %}{{ dest_card(s, reason=why) }}{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>initMap();</script>
+{% endblock %}

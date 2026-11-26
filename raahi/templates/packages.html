@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Tour packages · Raahi{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">Ready-made itineraries</span>
+    <h1 style="font-size: clamp(2rem, 4vw, 3rem)">Tour <span class="grad-text">packages</span></h1>
+    <div class="panel rainbow" style="margin-top: 20px">
+      <form id="pkg-form" onsubmit="return false">
+        <div class="chips" style="margin-bottom: 18px">
+          <label class="chip-toggle" style="--c: #1d1135"><input type="radio" name="theme" value="" {{ 'checked' if not initial.get('theme') }}><span>🌈 All</span></label>
+          {% for t in themes %}
+          <label class="chip-toggle" style="--c: {{ CATEGORY_META.get(t, {}).get('color', '#ff006e') }}"><input type="radio" name="theme" value="{{ t }}" {{ 'checked' if initial.get('theme') == t }}><span>{{ CATEGORY_META.get(t, {}).get('icon', '🧳') }} {{ t }}</span></label>
+          {% endfor %}
+        </div>
+        <div class="filters three">
+          <div class="field"><label>Max price: <span class="range-val" id="pp-val">Any</span></label>
+            <input type="range" name="max_price" min="10000" max="50000" step="2500" value="50000" data-out="pp-val" data-any="50000"></div>
+          <div class="field"><label>Max duration: <span class="range-val" id="pd-val">Any</span></label>
+            <input type="range" name="max_days" min="3" max="10" step="1" value="10" data-out="pd-val" data-any="10" data-unit="days"></div>
+          <div class="field"><label for="psort">Sort by</label>
+            <select id="psort" name="sort"><option value="price">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="duration">Duration</option></select></div>
+        </div>
+      </form>
+    </div>
+    <div class="result-count" id="pkg-count"></div>
+    <div id="pkg-results" class="grid"></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import dest_card, stars, interest_chips with context %}
+{% block title %}My profile · Raahi{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="two-col">
+      <div class="panel rainbow">
+        <span class="eyebrow">Your travel DNA</span>
+        <h1 style="font-size: 2.2rem">Hi, <span class="grad-text">{{ current_user.name }}</span></h1>
+        <form method="post" style="display:flex; flex-direction:column; gap:16px">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <div class="field"><label for="pn">Name</label><input type="text" id="pn" name="name" value="{{ current_user.name }}"></div>
+          <div class="field"><label>Interests</label>{{ interest_chips(current_user.interest_list) }}</div>
+          <div class="field"><label>Daily budget: <span class="range-val" id="pb-val"></span></label>
+            <input type="range" name="budget" min="1500" max="8000" step="500" value="{{ current_user.budget }}" data-out="pb-val"></div>
+          <button class="btn" type="submit">Save & refresh recommendations</button>
+        </form>
+      </div>
+      <aside class="panel">
+        <h3>📦 My booking requests</h3>
+        {% if bookings %}
+          {% for b, p in bookings %}
+          <div class="review">
+            <span class="status {{ b.status }}">{{ b.status }}</span>
+            <b><a href="{{ url_for('main.package', pkg_id=b.package_id) }}">{{ p.title if p else 'Package' }}</a></b><br>
+            <small class="muted">{{ b.travel_date.strftime('%d %b %Y') }} · {{ b.travellers }} traveller{{ 's' if b.travellers > 1 }}{% if p %} · {{ (p.price * b.travellers)|inr }}{% endif %}</small>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="muted">No bookings yet. <a href="{{ url_for('main.packages') }}">Browse packages →</a></p>
+        {% endif %}
+      </aside>
+    </div>
+
+    <section class="section">
+      <div class="sec-head"><div><span class="eyebrow">Wishlist</span><h2>❤️ Saved places</h2></div></div>
+      {% if wish %}<div class="grid">{% for d in wish %}{{ dest_card(d) }}{% endfor %}</div>
+      {% else %}<div class="empty panel"><div class="big">🗺️</div>Nothing saved yet — tap “Save to wishlist” on any destination.</div>{% endif %}
+    </section>
+
+    <section>
+      <div class="sec-head"><div><span class="eyebrow">Your feedback</span><h2>⭐ Places you've rated</h2></div></div>
+      {% if rated %}
+      <div class="panel table-wrap"><table>
+        <tr><th>Destination</th><th>Rating</th><th>Review</th></tr>
+        {% for d, r in rated %}
+        <tr><td><a href="{{ url_for('main.destination', dest_id=d.id) }}">{{ d.icon }} {{ d.name }}</a></td><td>{{ stars(r.rating) }}</td><td class="muted">{{ r.review or '—' }}</td></tr>
+        {% endfor %}
+      </table></div>
+      {% else %}<div class="empty panel"><div class="big">⭐</div>Rate places to unlock smarter, collaborative recommendations.</div>{% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}
