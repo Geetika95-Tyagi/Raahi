@@ -4,7 +4,7 @@
 
 **Stack:** Python · Flask · scikit-learn · pandas · SQLAlchemy · JavaScript · HTML · CSS · Leaflet
 
-> 🔗 **Live demo:** _add your Render URL here_
+> 🔗 **Live demo:** https://raahi-aw7t.onrender.com  (free tier — first load may take ~50s to wake up)
 > 🎟️ Demo login: `demo@raahi.app` / `raahi123`
 
 ## ✨ Features
